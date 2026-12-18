@@ -18,13 +18,21 @@ jobs:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
         with:
           persist-credentials: false
-      # yamllint disable-line rule:line-length
-      - uses: reviewdog/action-depup/with-pr@94a1aaf4e4923064019214b48a43276218af7ad5  # v1.6.4
+      - id: depup
+        # yamllint disable-line rule:line-length
+        uses: reviewdog/action-depup/with-pr@94a1aaf4e4923064019214b48a43276218af7ad5  # v1.6.4
         with:
           file: Dockerfile
           version_name: REVIEWDOG_VERSION
           repo: reviewdog/reviewdog
           labels: dependencies
+      - name: Label pull request by version jump
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CURRENT_VERSION: ${{ steps.depup.outputs.current }}
+          LATEST_VERSION: ${{ steps.depup.outputs.latest }}
+          PULL_REQUEST_BRANCH: depup/reviewdog/reviewdog
+        run: .github/scripts/label-depup-pull-request.sh
   ruff:
     runs-on: ubuntu-latest
     permissions:
@@ -35,10 +43,18 @@ jobs:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
         with:
           persist-credentials: false
-      # yamllint disable-line rule:line-length
-      - uses: reviewdog/action-depup/with-pr@94a1aaf4e4923064019214b48a43276218af7ad5  # v1.6.4
+      - id: depup
+        # yamllint disable-line rule:line-length
+        uses: reviewdog/action-depup/with-pr@94a1aaf4e4923064019214b48a43276218af7ad5  # v1.6.4
         with:
           file: Dockerfile
           version_name: RUFF_VERSION
           repo: astral-sh/ruff
           labels: dependencies
+      - name: Label pull request by version jump
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CURRENT_VERSION: ${{ steps.depup.outputs.current }}
+          LATEST_VERSION: ${{ steps.depup.outputs.latest }}
+          PULL_REQUEST_BRANCH: depup/astral-sh/ruff
+        run: .github/scripts/label-depup-pull-request.sh
